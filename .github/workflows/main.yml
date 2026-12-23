@@ -1,0 +1,28 @@
+name: Build mod
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project
+        run: unzip -o npctactics.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+      - name: Install Gradle 4.9
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-4.9-bin.zip
+          unzip -q gradle-4.9-bin.zip
+      - name: Build
+        run: |
+          ./gradle-4.9/bin/gradle setupCiWorkspace --no-daemon -q
+          ./gradle-4.9/bin/gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npctactics-jar
+          path: build/libs/npcwar-tactics-1.12.2-1.0.0.jar
+          if-no-files-found: error
